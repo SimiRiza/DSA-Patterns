@@ -3,17 +3,17 @@
     LeetCode 221: Maximal Square
 
     Pattern: 2D Dynamic Programming
-    Approach: Bottom-Up Tabulation
+    Approach: Bottom-Up Tabulation (Forward Traversal)
 
     Time Complexity: O(m * n)
     Space Complexity: O(m * n)
 
     Self Note:
-    1. dp[i][j] stores the largest square side starting at (i,j).
+    1. dp[i][j] stores the largest square side ending at (i,j).
     2. A '0' cell contributes 0.
-    3. For '1', use 1 + min(Right, Down, Diagonal).
-    4. Traverse backwards because the current state depends on future cells.
-    5. Return the square of the maximum side found.
+    3. For '1', calculate 1 + min(Top, Left, Diagonal).
+    4. First row and column can only form squares of side 1.
+    5. Track the maximum side and return its square as area.
 */
 
 #include <bits/stdc++.h>
@@ -23,31 +23,37 @@ class Solution {
 public:
     int maximalSquare(vector<vector<char>>& matrix) {
 
-        int m = matrix.size(), n = matrix[0].size();
+        int m = matrix.size();
+        int n = matrix[0].size();
 
-        vector<vector<int>> dp(m+1, vector<int>(n+1, 0));
+        vector<vector<int>> dp(m, vector<int>(n, 0));
 
-        int maxi = 0;
+        int res = 0;
 
-        // Fill DP table backwards
-        for(int i = m-1; i >= 0; i--) {
-            for(int j = n-1; j >= 0; j--) {
+        // Traverse from top-left to bottom-right
+        for(int i = 0; i < m; i++) {
+            for(int j = 0; j < n; j++) {
 
                 if(matrix[i][j] == '1') {
 
-                    // Current square depends on right, down and diagonal
-                    dp[i][j] = 1 + min({
-                        dp[i][j+1],
-                        dp[i+1][j],
-                        dp[i+1][j+1]
-                    });
+                    // Current square depends on top, left and diagonal
+                    if(i >= 1 && j >= 1) {
+                        dp[i][j] = 1 + min({
+                            dp[i-1][j],
+                            dp[i-1][j-1],
+                            dp[i][j-1]
+                        });
+                    }
+                    else {
+                        dp[i][j] = 1;
+                    }
 
-                    maxi = max(maxi, dp[i][j]);
+                    res = max(res, dp[i][j]);
                 }
             }
         }
 
-        return maxi * maxi;
+        return res * res;
     }
 };
 
